@@ -28,23 +28,29 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
 
-      - name: Install Android SDK
-        uses: android-actions/setup-android@v3
-
-      - name: Install SDK components
+      - name: Check Android SDK
         run: |
-          sdkmanager "platforms;android-35" "build-tools;35.0.0" "platform-tools"
+          echo "ANDROID_HOME=$ANDROID_HOME"
+          echo "ANDROID_SDK_ROOT=$ANDROID_SDK_ROOT"
+          ls -la "$ANDROID_HOME"
 
-      - name: Check project structure
+      - name: Install required SDK packages
         run: |
-          echo "=== PROJECT ROOT ==="
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses || true
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" \
+            "platforms;android-35" \
+            "build-tools;35.0.0"
+
+      - name: Check project files
+        run: |
+          echo "=== ROOT ==="
           ls -la
-          echo "=== APP MODULE ==="
+          echo "=== APP ==="
           ls -la app
           echo "=== GRADLE MODULES ==="
           gradle projects
 
-      - name: Build Debug APK
+      - name: Build APK
         run: gradle :app:assembleDebug --no-daemon --stacktrace
 
       - name: Upload APK
@@ -53,4 +59,3 @@ jobs:
           name: WH-LAUNCHERY-APK
           path: app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
-          retention-days: 30
