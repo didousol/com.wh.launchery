@@ -4,17 +4,11 @@ name: Build WH LAUNCHERY APK
 on:
   workflow_dispatch:
   push:
-    branches:
-      - main
-      - master
+    branches: [main, master]
 
 jobs:
   build:
     runs-on: ubuntu-latest
-
-    env:
-      ANDROID_HOME: /usr/local/lib/android/sdk
-      ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
 
     steps:
       - name: Checkout source
@@ -31,18 +25,29 @@ jobs:
         with:
           gradle-version: '8.9'
 
-      - name: Check Android SDK
+      - name: Locate Android project
+        id: project
         run: |
-          echo "Android SDK: $ANDROID_HOME"
-          ls "$ANDROID_HOME/platforms"
-          ls "$ANDROID_HOME/build-tools"
+          PROJECT_DIR=$(find . -name settings.gradle.kts \
+            -not -path '*/.gradle/*' \
+            -printf '%h\n' | head -n 1)
 
-      - name: Build WH LAUNCHERY
-        run: gradle assembleDebug
+          if [ -z "$PROJECT_DIR" ]; then
+            echo "ERROR: settings.gradle.kts not found"
+            exit 1
+          fi
+
+          echo "Found project: $PROJECT_DIR"
+          echo "dir=$PROJECT_DIR" >> "$GITHUB_OUTPUT"
+
+      - name: Build APK
+        run: |
+          gradle -p "${{ steps.project.outputs.dir }}" \
+            :app:assembleDebug
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: WH-LAUNCHERY-debug-apk
-          path: app/build/outputs/apk/debug/app-debug.apk
+          path: '**/app/build/outputs/apk/debug/app-debug.apk'
           if-no-files-found: error
