@@ -6,7 +6,6 @@ plugins {
 android {
     namespace = "com.wh.launchery"
     compileSdk = 35
-
     defaultConfig {
         applicationId = "com.wh.launchery"
         minSdk = 23
@@ -14,21 +13,13 @@ android {
         versionCode = 1
         versionName = "1.0.0"
     }
-
     buildTypes {
-        release {
-            isMinifyEnabled = false
-        }
-        debug {
-        }
+        release { isMinifyEnabled = false }
+        debug { isMinifyEnabled = false }
     }
-
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
-
-    kotlinOptions {
-        jvmTarget = "17"
-    }
+    kotlinOptions { jvmTarget = "17" }
 }
